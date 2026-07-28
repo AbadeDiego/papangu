@@ -1,0 +1,20 @@
+MÚSICA DE FUNDO — como adicionar
+
+O jogo procura automaticamente por um arquivo:
+    assets/audio/bloco.mp3
+
+Se ele existir, toca em loop com volume baixo durante a partida.
+Se não existir, o jogo funciona normalmente, só sem trilha.
+
+IMPORTANTE — DIREITOS AUTORAIS:
+Não use gravações de músicas protegidas (incluindo o repertório tocado
+por blocos como os Papangus de Bezerros) sem autorização dos detentores
+dos direitos. Para uma trilha legal, use uma das opções:
+
+  1. Música original encomendada a um compositor (fica 100% sua).
+  2. Faixa com licença livre (Creative Commons / Free Music Archive),
+     respeitando os termos de atribuição.
+  3. Autorização por escrito da agremiação/compositor.
+
+Depois de conseguir o arquivo, renomeie para "bloco.mp3" e coloque
+nesta pasta. Pronto.

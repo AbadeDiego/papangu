@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papangu — o bloco te esconde</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- TELA: TÍTULO -->
+  <section id="screen-title" class="screen active">
+    <div class="title-bg"></div>
+    <div class="title-vignette"></div>
+    <div class="title-buntings"></div>
+    <div class="title-figure title-figure-left"></div>
+    <div class="title-figure title-figure-right"></div>
+    <div class="title-wrap">
+      <h1 class="game-title" data-text="PAPANGU">PAPANGU</h1>
+      <p class="game-sub">O BLOCO TE ESCONDE, A DANÇA TE SALVA</p>
+      <div class="title-buttons">
+        <button id="btn-start" class="btn-primary">Entrar no bloco</button>
+        <button id="btn-howto" class="btn-ghost">Como se joga</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA: COMO SE JOGA -->
+  <section id="screen-howto" class="screen">
+    <div class="panel">
+      <h2>Como se joga</h2>
+      <ol class="howto-list">
+        <li><strong>Escolha sua máscara.</strong> Ela é sua a partida inteira.</li>
+        <li><strong>Misture-se ao bloco.</strong> Dezenas de mascarados dançam pela rua — você é um deles, e os caçadores não sabem qual.</li>
+        <li><strong>Entre no passo (Espaço)</strong> perto de um grupo pra sincronizar com ele e ficar menos suspeito. Você perde liberdade de movimento enquanto está sincronizado.</li>
+        <li><strong>Saia do passo</strong> pra agir livre — mas a saída chama um pouco de atenção.</li>
+        <li><strong>Arrisque peraltagens (E)</strong> quando a ação ficar disponível perto de um caçador. Elas valem ousadia — mas ficam "em risco" até o bloco chegar a um ponto do percurso.</li>
+        <li><strong>Cuidado com os caçadores.</strong> Eles observam, seguem suspeitos e acusam. Duas acusações certas contra você encerram a partida.</li>
+        <li><strong>Sobreviva os 5 minutos</strong> com pelo menos uma chance de disfarce e alcance a meta mínima de ousadia pra vencer de verdade.</li>
+      </ol>
+      <p class="howto-controls"><kbd>WASD</kbd> mover &nbsp;·&nbsp; <kbd>Shift</kbd> correr &nbsp;·&nbsp; <kbd>K</kbd> pular &nbsp;·&nbsp; <kbd>Espaço</kbd> entrar/sair do passo &nbsp;·&nbsp; <kbd>E</kbd> peraltagem &nbsp;·&nbsp; <kbd>Esc</kbd> pausar</p>
+      <button class="btn-primary" id="btn-howto-back">Entendi</button>
+    </div>
+  </section>
+
+  <!-- TELA: ESCOLHER MÁSCARA -->
+  <section id="screen-mask" class="screen">
+    <div class="mask-wrap">
+      <h2 class="mask-select-title">Escolha sua máscara</h2>
+      <p class="mask-select-sub">Ela é sua a partida inteira — dá pra trocar depois de cada rodada.</p>
+      <div id="mask-gallery" class="mask-gallery"></div>
+      <button id="btn-mask-done" class="btn-primary">Entrar no bloco</button>
+    </div>
+  </section>
+
+  <!-- TELA: JOGO -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- barra de progresso do trecho atual -->
+    <div class="segment-bar-wrap">
+      <div id="segment-label" class="segment-label">Rua</div>
+      <div class="segment-bar"><div id="segment-fill" class="segment-fill"></div></div>
+    </div>
+
+    <!-- banner central de eventos / transição de trecho -->
+    <div id="toast" class="toast"></div>
+
+    <!-- canto superior esquerdo: relógio de tempo + objetivos de peraltagem -->
+    <div class="hud-topleft">
+      <svg class="stopwatch" viewBox="0 0 100 100">
+        <circle cx="50" cy="54" r="38" class="sw-body"/>
+        <path id="sw-wedge" class="sw-wedge" d=""/>
+        <circle cx="50" cy="54" r="38" class="sw-ring"/>
+        <rect x="44" y="6" width="12" height="10" rx="3" class="sw-btn"/>
+        <line x1="50" y1="54" x2="72" y2="30" class="sw-hand"/>
+      </svg>
+      <div id="peraltagem-objectives" class="peraltagem-objectives"></div>
+    </div>
+
+    <!-- canto superior direito: ousadia confirmada / em risco / meta / disfarces -->
+    <div class="hud-topright">
+      <div class="boldness-row">
+        <div class="hud-label">ousadia</div>
+        <div><span id="hud-score" class="hud-score">0</span><span class="hud-goal">/ <span id="hud-goal">0</span></span></div>
+      </div>
+      <div id="risk-row" class="risk-row">
+        <span id="hud-risk">+0</span> em risco <span id="hud-mult">×1.0</span>
+      </div>
+      <div id="disguise-icons" class="disguise-icons"></div>
+    </div>
+
+    <!-- canto inferior esquerdo: disco de suspeita com rosto -->
+    <div class="hud-bottomleft">
+      <svg class="suspicion-dial" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="44" class="dial-track"/>
+        <circle id="dial-progress" cx="50" cy="50" r="44" class="dial-progress"/>
+        <circle cx="50" cy="50" r="33" class="dial-face-bg"/>
+        <g class="dial-face">
+          <ellipse cx="38" cy="46" rx="3.4" ry="4.6"/>
+          <ellipse cx="62" cy="46" rx="3.4" ry="4.6"/>
+          <path d="M36 62 Q50 70 64 62" fill="none" class="dial-mouth"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- canto inferior direito: estado "entrar no passo" -->
+    <div id="step-badge" class="step-badge">
+      <svg viewBox="0 0 24 24" class="step-icon"><path d="M4 18 Q8 10 12 18 Q16 10 20 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span id="step-label">fora do passo</span>
+    </div>
+
+    <div id="prompt-e" class="prompt-e">pressione <kbd>E</kbd></div>
+    <button id="btn-mute" class="btn-mute" title="Música (M)">🔊</button>
+    <div class="controls-hint">mover: <kbd>WASD</kbd> &nbsp;·&nbsp; correr: <kbd>Shift</kbd> &nbsp;·&nbsp; pular: <kbd>K</kbd> &nbsp;·&nbsp; passo: <kbd>Espaço</kbd> &nbsp;·&nbsp; peraltagem: <kbd>E</kbd> &nbsp;·&nbsp; música: <kbd>M</kbd> &nbsp;·&nbsp; pausar: <kbd>Esc</kbd></div>
+
+    <!-- overlay de pausa -->
+    <div id="pause-overlay" class="pause-overlay">
+      <div class="panel pause-panel">
+        <h2>Pausado</h2>
+        <button id="btn-resume" class="btn-primary">Voltar ao bloco</button>
+        <button id="btn-quit" class="btn-ghost">Sair pra o menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA: FIM DE PARTIDA -->
+  <section id="screen-end" class="screen">
+    <div class="panel end-panel">
+      <h2 id="end-title">Você escapou!</h2>
+      <p id="end-sub" class="end-sub">O bloco te escondeu até o fim.</p>
+      <div id="end-stars" class="end-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <div class="end-stats-grid">
+        <div class="stat"><span id="end-score" class="stat-num">0</span><span class="stat-label">ousadia confirmada</span></div>
+        <div class="stat"><span id="end-mult" class="stat-num">×1.0</span><span class="stat-label">maior multiplicador</span></div>
+        <div class="stat"><span id="end-peraltagens" class="stat-num">0</span><span class="stat-label">peraltagens feitas</span></div>
+        <div class="stat"><span id="end-avoided" class="stat-num">0</span><span class="stat-label">acusações evitadas</span></div>
+        <div class="stat"><span id="end-steptime" class="stat-num">0s</span><span class="stat-label">tempo no passo</span></div>
+        <div class="stat"><span id="end-critical" class="stat-num">0</span><span class="stat-label">suspeita crítica</span></div>
+      </div>
+      <button id="btn-again" class="btn-primary">Jogar de novo</button>
+      <button id="btn-new-mask" class="btn-ghost">Trocar de máscara</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
